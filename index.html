@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#000000">
+<title>Trade Journal</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23000'/%3E%3Ctext x='32' y='47' font-size='46' font-weight='900' font-family='Arial,sans-serif' text-anchor='middle' fill='%23fff'%3E$%3C/text%3E%3C/svg%3E">
+<style>
+:root{--bg:#000;--card:#0a0c0b;--line:#18201c;--g:#00d084;--r:#ff3b5c;--p:#a855f7;--t:#fff;--m:#7f8c85}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--t);font:14px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;padding:12px;max-width:1500px;margin:auto}
+header{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-bottom:12px}
+.logo{font-weight:800;font-size:19px;display:flex;align-items:center;gap:10px}.logo b{color:var(--g)}
+.mark{width:38px;height:38px;display:grid;place-items:center;background:#000;color:#fff;border:1px solid #2b322e;border-radius:10px;font-size:26px;font-weight:900;line-height:1;font-family:Arial,sans-serif}
+.bar{display:flex;flex-wrap:wrap;gap:6px}
+button,select,input{font:inherit}
+.btn{background:#101513;color:var(--t);border:1px solid var(--line);padding:8px 12px;border-radius:8px;cursor:pointer}
+.btn:hover,.btn:focus-visible{border-color:var(--g);outline:none}
+.btn.g{background:var(--g);color:#00170d;font-weight:700;border-color:var(--g)}
+.btn.p{background:var(--p);border-color:var(--p);font-weight:700}
+.btn.r{color:var(--r)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+.stats{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin:12px 0}
+.stat small{color:var(--m);font-size:12px}
+.stat .v{font-size:21px;font-weight:700;margin:4px 0 8px;display:flex;gap:12px;flex-wrap:wrap}
+.sb{height:3px;border-radius:3px;background:var(--r);overflow:hidden}.sb i{display:block;height:100%;background:var(--g)}
+.gr{color:var(--g)}.rd{color:var(--r)}.pu{color:var(--p)}
+.track{height:16px;background:#121715;border-radius:99px;overflow:hidden;margin:10px 0 6px}
+.fill{height:100%;width:0;background:linear-gradient(90deg,#00a36a,#00ff9d);border-radius:99px;transition:width .7s;box-shadow:0 0 14px #00d08499}
+.ch{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.main{display:grid;grid-template-columns:1fr;gap:12px;margin-top:12px}
+@media(min-width:1000px){.main{grid-template-columns:2fr 1fr}}
+.cal{display:grid;grid-template-columns:repeat(7,1fr) .9fr;gap:3px}
+.h{text-align:center;color:var(--m);font-size:11px;padding:4px 0}
+.c{min-height:76px;background:#060807;border:1px solid #111715;border-radius:6px;padding:5px;position:relative;overflow:hidden;cursor:pointer}
+.c .n{color:var(--m);font-size:11px}
+.c.out{opacity:.3;cursor:default}.c.wk{cursor:default;background:none;border-color:transparent}
+.c.win{background:linear-gradient(160deg,#0c4a34,#06231a);border-color:#0f6246}
+.c.loss{background:linear-gradient(160deg,#4a0c1b,#240610);border-color:#62102a}
+.c.today{outline:1px solid #fff;outline-offset:-1px}
+.c:not(.out):not(.wk):hover{border-color:var(--g)}
+.pl{font-weight:700;font-size:12px;margin-top:6px}.t{color:#b9c5be;font-size:10px}
+.dot{position:absolute;top:6px;right:6px;width:10px;height:10px;border-radius:50%;background:var(--p);box-shadow:0 0 9px var(--p)}
+.foot{display:flex;justify-content:flex-end;gap:16px;margin-top:10px;font-weight:700;flex-wrap:wrap}
+canvas{width:100%;height:170px;display:block}
+.side{display:grid;gap:12px;align-content:start}
+dialog{background:var(--card);color:var(--t);border:1px solid var(--g);border-radius:14px;width:min(92vw,420px);padding:0;margin:auto}
+dialog::backdrop{background:#000c}
+.f{padding:18px;display:grid;gap:12px}
+.f label{display:grid;gap:4px;color:var(--m);font-size:12px}
+.f input,.f select{background:#000;color:var(--t);border:1px solid var(--line);border-radius:8px;padding:10px;width:100%;color-scheme:dark}
+.f input:focus,.f select:focus{outline:none;border-color:var(--g)}
+.two,.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
+.li button{background:none;border:0;color:var(--r);cursor:pointer}
+@media(max-width:640px){
+body{padding:8px}.stats{grid-template-columns:repeat(2,1fr)}.stat .v{font-size:18px}
+.c{min-height:54px;padding:3px}.pl{font-size:10px;margin-top:3px}.tw{display:none}.dot{width:7px;height:7px;top:4px;right:4px}
+.card{padding:10px}.cal{gap:2px}.btn{padding:8px 10px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo"><span class="mark">$</span><span>Trade<b>Journal</b></span></div>
+  <div class="bar">
+    <button class="btn g" id="bT">+ Trade</button>
+    <button class="btn p" id="bW">+ Withdrawal</button>
+    <button class="btn" id="bG">Profit goal</button>
+    <button class="btn" id="bE">Export</button>
+    <button class="btn" id="bI">Import</button>
+    <button class="btn r" id="bR">Reset</button>
+    <input type="file" id="fi" accept="application/json" hidden>
+  </div>
+</header>
+
+<section class="card">
+  <div class="ch"><b id="gt">Profit goal</b><span id="gs" class="gr"></span></div>
+  <div class="track"><div class="fill" id="gf"></div></div>
+  <small id="gx" style="color:var(--m)"></small>
+</section>
+
+<section class="stats" id="stats"></section>
+
+<section class="main">
+  <div class="card">
+    <div class="ch">
+      <div class="bar"><button class="btn" id="pv" aria-label="Previous month">&lsaquo;</button><b id="mt" style="min-width:140px;text-align:center;align-self:center"></b><button class="btn" id="nx" aria-label="Next month">&rsaquo;</button></div>
+      <button class="btn" id="td">Today</button>
+    </div>
+    <div class="cal" id="cal"></div>
+    <div class="foot"><span class="pu" id="mw"></span><span id="mp"></span></div>
+  </div>
+  <div class="side">
+    <div class="card"><div class="ch"><b>Aggregate PnL</b><small style="color:var(--m)">daily, this month</small></div><canvas id="c1"></canvas></div>
+    <div class="card"><div class="ch"><b>Cumulative PnL</b><small style="color:var(--m)">all trades</small></div><canvas id="c2"></canvas></div>
+  </div>
+</section>
+
+<dialog id="dlg"></dialog>
+
+<script>
+const K='tradejournal_v1',$=s=>document.querySelector(s),dlg=$('#dlg');
+let S;try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
+S=S&&S.trades?S:{trades:[],wd:[],goal:{amt:5000,per:'month'}};
+let cur=new Date();cur.setDate(1);
+const ds=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const money=n=>{const a=Math.abs(n);return(n<0?'-':'+')+'$'+(a>=1000?(a/1000).toFixed(a>=10000?0:1)+'k':a.toFixed(2).replace(/\.00$/,''))};
+const full=n=>(n<0?'-':'+')+'$'+Math.abs(n).toFixed(2);
+const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}render()};
+const modal=h=>{dlg.innerHTML=h;dlg.showModal()};
+dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
+const cancel='<button type="button" class="btn" onclick="dlg.close()">Cancel</button>';
+
+function openTrade(d=ds(new Date())){
+  modal(`<form class="f" id="f"><h3>Add trade</h3>
+  <label>Date<input type="date" name="d" value="${d}" required></label>
+  <label>Symbol<input name="s" placeholder="NQ, ES, BTC..." maxlength="12"></label>
+  <div class="two"><label>Direction<select name="dir"><option>Long</option><option>Short</option></select></label>
+  <label>Result<select name="r"><option value="1">Win</option><option value="-1">Loss</option></select></label></div>
+  <label>Amount ($)<input name="a" type="number" step="any" min="0.01" inputmode="decimal" required></label>
+  <label>Note<input name="n" maxlength="80"></label>
+  <div class="row">${cancel}<button class="btn g">Save trade</button></div></form>`);
+  $('#f').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);
+    S.trades.push({id:uid(),d:f.get('d'),s:f.get('s').toUpperCase(),dir:f.get('dir'),p:f.get('r')*Math.abs(+f.get('a')),n:f.get('n')});
+    cur=new Date(f.get('d')+'T00:00:00');cur.setDate(1);dlg.close();save()};
+}
+function openWd(d=ds(new Date())){
+  modal(`<form class="f" id="f"><h3>Add withdrawal</h3>
+  <label>Date<input type="date" name="d" value="${d}" required></label>
+  <label>Amount ($)<input name="a" type="number" step="any" min="0.01" inputmode="decimal" required></label>
+  <label>Note<input name="n" maxlength="80" placeholder="Payout, bills..."></label>
+  <div class="row">${cancel}<button class="btn p">Save withdrawal</button></div></form>`);
+  $('#f').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);
+    S.wd.push({id:uid(),d:f.get('d'),a:Math.abs(+f.get('a')),n:f.get('n')});
+    cur=new Date(f.get('d')+'T00:00:00');cur.setDate(1);dlg.close();save()};
+}
+function openGoal(){
+  modal(`<form class="f" id="f"><h3>Profit goal</h3>
+  <label>Target profit ($)<input name="a" type="number" step="any" min="1" inputmode="decimal" value="${S.goal.amt}" required></label>
+  <label>Track against<select name="per"><option value="month" ${S.goal.per=='month'?'selected':''}>Month shown on calendar</option><option value="all" ${S.goal.per=='all'?'selected':''}>All time</option></select></label>
+  <div class="row">${cancel}<button class="btn g">Save goal</button></div></form>`);
+  $('#f').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);S.goal={amt:Math.abs(+f.get('a')),per:f.get('per')};dlg.close();save()};
+}
+function openDay(k){
+  const ts=S.trades.filter(t=>t.d===k),ws=S.wd.filter(w=>w.d===k);
+  modal(`<div class="f"><h3>${new Date(k+'T00:00:00').toLocaleDateString('en',{weekday:'long',month:'short',day:'numeric',year:'numeric'})}</h3>
+  <div>${ts.map(t=>`<div class="li"><span>${esc(t.s)||'Trade'} <small style="color:var(--m)">${t.dir} ${esc(t.n)}</small></span><span><b class="${t.p>=0?'gr':'rd'}">${full(t.p)}</b> <button onclick="del('t','${t.id}','${k}')">Delete</button></span></div>`).join('')}
+  ${ws.map(w=>`<div class="li"><span class="pu">Withdrawal <small style="color:var(--m)">${esc(w.n)}</small></span><span><b class="pu">$${w.a.toFixed(2)}</b> <button onclick="del('w','${w.id}','${k}')">Delete</button></span></div>`).join('')}
+  ${ts.length+ws.length?'':'<p style="color:var(--m)">Nothing logged this day yet.</p>'}</div>
+  <div class="row"><button class="btn g" onclick="openTrade('${k}')">+ Trade</button><button class="btn p" onclick="openWd('${k}')">+ Withdrawal</button></div>
+  <button class="btn" onclick="dlg.close()">Close</button></div>`);
+}
+function del(type,id,k){if(type=='t')S.trades=S.trades.filter(t=>t.id!==id);else S.wd=S.wd.filter(w=>w.id!==id);save();openDay(k)}
+
+function line(id,fn){const c=$(id),r=c.getBoundingClientRect(),d=devicePixelRatio||1;c.width=r.width*d;c.height=r.height*d;const x=c.getContext('2d');x.scale(d,d);fn(x,r.width,r.height)}
+function empty(x,w,h){x.fillStyle='#7f8c85';x.font='13px system-ui';x.textAlign='center';x.fillText('No trades yet',w/2,h/2)}
+
+function render(){
+  const y=cur.getFullYear(),m=cur.getMonth(),pre=y+'-'+String(m+1).padStart(2,'0');
+  const T=[...S.trades].sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);
+  let w=0,l=0,mw=0,ml=0,W=[],L=[],lg=0,sh=0;
+  T.forEach(t=>{t.dir=='Long'?lg++:sh++;if(t.p>0){w++;l=0;W.push(t.p)}else{l++;w=0;L.push(t.p)}mw=Math.max(mw,w);ml=Math.max(ml,l)});
+  const avg=a=>a.length?a.reduce((s,v)=>s+v,0)/a.length:0,tot=T.reduce((s,t)=>s+t.p,0),n=T.length;
+  const aw=avg(W),al=avg(L),pct=(a,b)=>a+b?a/(a+b)*100:50;
+  $('#stats').innerHTML=`
+  <div class="card stat"><small>Trade direction</small><div class="v"><span class="gr">${lg} L</span><span class="rd">${sh} S</span></div><div class="sb"><i style="width:${pct(lg,sh)}%"></i></div></div>
+  <div class="card stat"><small>Avg win / loss</small><div class="v"><span class="gr">${full(aw)}</span><span class="rd">${full(al)}</span></div><div class="sb"><i style="width:${pct(aw,Math.abs(al))}%"></i></div></div>
+  <div class="card stat"><small>Expectancy per trade</small><div class="v ${tot>=0?'gr':'rd'}">${full(n?tot/n:0)}</div></div>
+  <div class="card stat"><small>Win streak (best)</small><div class="v gr">${mw}</div></div>
+  <div class="card stat"><small>Loss streak (worst)</small><div class="v rd">${ml}</div></div>
+  <div class="card stat"><small>Total trades</small><div class="v">${n}</div></div>`;
+
+  const mt=S.trades.filter(t=>t.d.startsWith(pre)),mname=cur.toLocaleString('en',{month:'long',year:'numeric'});
+  $('#mt').textContent=mname;
+  const by={},wd={};
+  mt.forEach(t=>{(by[t.d]=by[t.d]||{p:0,n:0}).p+=t.p;by[t.d].n++});
+  S.wd.forEach(v=>wd[v.d]=(wd[v.d]||0)+v.a);
+  const first=new Date(y,m,1),start=new Date(y,m,1-first.getDay()),rows=Math.ceil((first.getDay()+new Date(y,m+1,0).getDate())/7),tk=ds(new Date());
+  let h=['Sun','Mon','Tue','Wed','Thu','Fri','Sat','Week'].map(d=>`<div class="h">${d}</div>`).join('');
+  for(let r=0;r<rows;r++){let wp=0,wn=0;
+    for(let c=0;c<7;c++){const d=new Date(y,m,start.getDate()+r*7+c),k=ds(d),out=d.getMonth()!==m,o=!out&&by[k];
+      if(o){wp+=o.p;wn+=o.n}
+      h+=`<div class="c ${out?'out':''} ${o?(o.p>=0?'win':'loss'):''} ${k===tk?'today':''}" ${out?'':`data-d="${k}"`}><span class="n">${d.getDate()}</span>${!out&&wd[k]?'<i class="dot" title="Withdrawal"></i>':''}${o?`<div class="pl ${o.p>=0?'gr':'rd'}">${money(o.p)}</div><div class="t">${o.n}<span class="tw"> trades</span></div>`:''}</div>`}
+    h+=`<div class="c wk">${wn?`<div class="pl ${wp>=0?'gr':'rd'}">${money(wp)}</div><div class="t">${wn}<span class="tw"> trades</span></div>`:'<div class="t">&ndash;</div>'}</div>`}
+  $('#cal').innerHTML=h;
+  const mp=mt.reduce((s,t)=>s+t.p,0),mwd=S.wd.filter(v=>v.d.startsWith(pre)).reduce((s,v)=>s+v.a,0);
+  $('#mp').innerHTML=`<span class="${mp>=0?'gr':'rd'}">${money(mp)}</span> monthly`;
+  $('#mw').textContent=mwd?`$${mwd.toFixed(2)} withdrawn`:'';
+
+  const mo=S.goal.per=='month',prog=mo?mp:tot,g=S.goal.amt||1,pc=Math.max(0,Math.min(100,prog/g*100));
+  $('#gt').textContent='Profit goal '+(mo?'for '+mname:'(all time)');
+  $('#gf').style.width=pc+'%';
+  $('#gs').textContent=pc.toFixed(0)+'%';
+  $('#gx').textContent=prog>=g?`Goal reached: ${full(prog)} of $${g.toLocaleString()}`:`${full(prog)} of $${g.toLocaleString()} \u2022 $${(g-prog).toLocaleString(undefined,{maximumFractionDigits:2})} to go`;
+
+  const dim=new Date(y,m+1,0).getDate(),dv=Array.from({length:dim},(_,i)=>(by[pre+'-'+String(i+1).padStart(2,'0')]||{p:0}).p);
+  line('#c1',(x,W,H)=>{if(!mt.length)return empty(x,W,H);
+    const mx=Math.max(0,...dv),mn=Math.min(0,...dv),sc=(H-16)/((mx-mn)||1),y0=8+mx*sc,bw=W/dim;
+    dv.forEach((v,i)=>{x.fillStyle=v>=0?'#00d084':'#ff3b5c';const hh=Math.abs(v)*sc;x.fillRect(i*bw+bw*.15,v>=0?y0-hh:y0,bw*.7,Math.max(hh,v?2:0))});
+    x.fillStyle='#18201c';x.fillRect(0,y0,W,1)});
+  let cu=0;const cp=[0,...T.map(t=>cu+=t.p)];
+  line('#c2',(x,W,H)=>{if(!n)return empty(x,W,H);
+    const mx=Math.max(...cp),mn=Math.min(...cp),sc=(H-16)/((mx-mn)||1),X=i=>i/(cp.length-1||1)*W,Y=v=>H-8-(v-mn)*sc;
+    x.beginPath();cp.forEach((v,i)=>i?x.lineTo(X(i),Y(v)):x.moveTo(X(i),Y(v)));
+    x.strokeStyle='#00d084';x.lineWidth=2;x.stroke();
+    x.lineTo(W,H);x.lineTo(0,H);const gd=x.createLinearGradient(0,0,0,H);gd.addColorStop(0,'#00d08455');gd.addColorStop(1,'#00d08400');x.fillStyle=gd;x.fill();
+    if(mn<0&&mx>0){x.fillStyle='#18201c';x.fillRect(0,Y(0),W,1)}});
+}
+
+$('#bT').onclick=()=>openTrade();$('#bW').onclick=()=>openWd();$('#bG').onclick=openGoal;
+$('#pv').onclick=()=>{cur.setMonth(cur.getMonth()-1);render()};
+$('#nx').onclick=()=>{cur.setMonth(cur.getMonth()+1);render()};
+$('#td').onclick=()=>{cur=new Date();cur.setDate(1);render()};
+$('#cal').onclick=e=>{const c=e.target.closest('[data-d]');if(c)openDay(c.dataset.d)};
+$('#bE').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,2)],{type:'application/json'}));a.download='trade-journal-'+ds(new Date())+'.json';a.click();URL.revokeObjectURL(a.href)};
+$('#bI').onclick=()=>$('#fi').click();
+$('#fi').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();
+  r.onload=()=>{try{const d=JSON.parse(r.result);if(!Array.isArray(d.trades)||!Array.isArray(d.wd))throw 0;S={trades:d.trades,wd:d.wd,goal:d.goal||S.goal};save()}catch(x){alert('That file is not a valid Trade Journal export.')}};
+  r.readAsText(f);e.target.value=''};
+$('#bR').onclick=()=>{if(confirm('Delete all trades, withdrawals and goal? Export first if you want a backup.')){S={trades:[],wd:[],goal:{amt:5000,per:'month'}};save()}};
+addEventListener('resize',render);
+render();
+</script>
+</body>
+</html>
